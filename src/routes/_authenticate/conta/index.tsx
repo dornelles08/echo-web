@@ -51,6 +51,26 @@ function ContaPage() {
 					</p>
 				</div>
 
+				{/* Identificação */}
+				<div className="mb-8 rounded-xl border border-border bg-card p-6">
+					<div className="flex items-center gap-4">
+						<div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center text-sm font-medium">
+							{user.name
+								? user.name
+										.split(" ")
+										.map((n: string) => n[0])
+										.join("")
+										.slice(0, 2)
+										.toUpperCase()
+								: "??"}
+						</div>
+						<div>
+							<h2 className="text-lg font-semibold">{user.name}</h2>
+							<p className="text-sm text-muted-foreground">{user.email}</p>
+						</div>
+					</div>
+				</div>
+
 				{/* Plano atual */}
 				<div className="mb-8 rounded-xl border border-border bg-card p-6">
 					<div className="flex items-center justify-between mb-4">

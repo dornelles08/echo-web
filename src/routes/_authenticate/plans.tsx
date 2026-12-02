@@ -9,7 +9,9 @@ import { useState } from "react";
 import { PlanCard } from "@/components/plan-card";
 import { PlanComparisonModal } from "@/components/plan-comparison-modal";
 import { useProfile } from "@/hooks/useAuth";
+import { useBillingActions } from "@/hooks/useBillingActions";
 import { usePlans } from "@/hooks/usePlans";
+import type { Plan } from "@/types/billing";
 
 export const Route = createFileRoute("/_authenticate/plans")({
 	component: PlansPage,
@@ -24,6 +26,8 @@ function PlansPage() {
 	const { data: plans, isLoading } = usePlans();
 	const { data: user } = useProfile();
 	const [isModalOpen, setIsModalOpen] = useState(!!selectedPlanId);
+
+	const { createCheckout } = useBillingActions();
 
 	if (isLoading) {
 		return (
@@ -47,12 +51,39 @@ function PlansPage() {
 	const currentPlan = plans.find(({ id }) => id === user.plan.id);
 	const selectedPlan = plans.find(({ id }) => id === selectedPlanId);
 
-	const handlePlanSelect = (planId: string) => {
-		navigate({
-			to: "/plans",
-			search: { plan: planId },
-		});
-		setIsModalOpen(true);
+	const handlePlanSelect = async (planId: string) => {
+		const plan = plans.find(({ id }) => id === planId);
+		if (!plan) return;
+
+		// Se for o mesmo plano, não há o que fazer
+		if (plan.id === user.plan.id) {
+			setIsModalOpen(false);
+			return;
+		}
+
+		const origin = window.location.origin;
+		const successUrl = `${origin}/plans?checkout=success`;
+		const cancelUrl = `${origin}/plans?checkout=cancel`;
+
+		try {
+			const { checkoutUrl } = await createCheckout.mutateAsync({
+				planId,
+				successUrl,
+				cancelUrl,
+			});
+
+			// Abre o checkout do Stripe em uma nova janela
+			window.open(checkoutUrl, "_blank");
+
+			setIsModalOpen(false);
+			navigate({
+				to: "/plans",
+				search: { plan: undefined },
+			});
+		} catch {
+			// Erro já é tratado com mensagem amigável no hook
+			setIsModalOpen(false);
+		}
 	};
 
 	const handleCloseModal = () => {
@@ -97,6 +128,7 @@ function PlansPage() {
 							plan={plan}
 							isCurrent={plan.id === currentPlan?.id}
 							isPopular={plan.name === "Pro"}
+							currentPlanMinutes={currentPlan?.monthlyMinutesLimit}
 							onSelect={() => handlePlanSelect(plan.id)}
 						/>
 					))}
@@ -107,8 +139,8 @@ function PlansPage() {
 				<PlanComparisonModal
 					isOpen={isModalOpen}
 					onClose={handleCloseModal}
-					currentPlan={currentPlan}
-					selectedPlan={selectedPlan}
+					currentPlan={currentPlan as Plan}
+					selectedPlan={selectedPlan as Plan}
 				/>
 			)}
 		</div>
