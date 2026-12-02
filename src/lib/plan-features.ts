@@ -14,7 +14,6 @@ export const planFeaturesMap: Record<string, PlanFeature[]> = {
 		{ text: "Prompt personalizado", included: false },
 		{ text: "Regeneração de resumo", included: false },
 		{ text: "Histórico de transcrições", included: true },
-		{ text: "Prioridade de processamento (padrão)", included: true },
 	],
 	Starter: [
 		{ text: "360 minutos (6 horas) de processamento por mês", included: true },
@@ -26,7 +25,6 @@ export const planFeaturesMap: Record<string, PlanFeature[]> = {
 		{ text: "Prompt personalizado", included: false },
 		{ text: "Regeneração de resumo", included: false },
 		{ text: "Histórico de transcrições", included: true },
-		{ text: "Prioridade de processamento (padrão)", included: true },
 	],
 	Pro: [
 		{
@@ -40,7 +38,6 @@ export const planFeaturesMap: Record<string, PlanFeature[]> = {
 		{ text: "Prompt personalizado", included: true },
 		{ text: "Regeneração de resumo (dentro do limite)", included: true },
 		{ text: "Histórico de transcrições", included: true },
-		{ text: "Prioridade de processamento (alta)", included: true },
 	],
 	Business: [
 		{
@@ -54,7 +51,6 @@ export const planFeaturesMap: Record<string, PlanFeature[]> = {
 		{ text: "Prompt personalizado", included: true },
 		{ text: "Regeneração de resumo (dentro do limite)", included: true },
 		{ text: "Histórico de transcrições", included: true },
-		{ text: "Prioridade de processamento (muito alta)", included: true },
 	],
 };
 

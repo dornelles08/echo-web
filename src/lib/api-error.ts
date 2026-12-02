@@ -42,6 +42,24 @@ export const API_ERROR_MESSAGES: Record<string, string> = {
 	VALIDATION_ERROR: "Os dados enviados são inválidos.",
 	INTERNAL_SERVER_ERROR:
 		"Ocorreu um erro interno. Tente novamente em instantes.",
+
+	// Billing
+	SUBSCRIPTION_ALREADY_ACTIVE:
+		"Você já possui uma assinatura ativa. Cancele ou aguarde o fim do período antes de contratar um novo plano.",
+	INVALID_PLAN: "Plano inválido ou inativo. Escolha outro plano.",
+	CHECKOUT_EXPIRED:
+		"O checkout expirou. Inicie um novo processo de contratação.",
+	SUBSCRIPTION_NOT_FOUND: "Assinatura não encontrada.",
+	PORTAL_UNAVAILABLE:
+		"O portal do cliente está temporariamente indisponível. Tente novamente mais tarde.",
+	PAYMENT_CARD_ERROR:
+		"Seu cartão foi recusado pelo gateway de pagamento. Tente outro cartão ou entre em contato com o suporte.",
+	BILLING_CONNECTION_ERROR:
+		"Erro de conexão com o gateway de pagamentos. Tente novamente em instantes.",
+	BILLING_GATEWAY_ERROR:
+		"Erro no gateway de pagamentos. Tente novamente em instantes.",
+	BILLING_RATE_LIMIT_ERROR:
+		"Muitas requisições ao gateway de pagamentos. Aguarde e tente novamente.",
 };
 
 const DEFAULT_FALLBACK = "Ocorreu um erro inesperado. Tente novamente.";
