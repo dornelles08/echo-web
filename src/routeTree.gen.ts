@@ -17,6 +17,7 @@ import { Route as AuthSignInRouteImport } from './routes/_auth/sign-in'
 import { Route as AuthSignUpRouteImport } from './routes/_auth/sign-up'
 import { Route as AuthenticatePlansRouteImport } from './routes/_authenticate/plans'
 import { Route as AuthenticateMediaIdIndexRouteImport } from './routes/_authenticate/$mediaId/index'
+import { Route as AuthenticateAssinaturaIndexRouteImport } from './routes/_authenticate/assinatura/index'
 import { Route as AuthenticateContaIndexRouteImport } from './routes/_authenticate/conta/index'
 import { Route as AuthenticateDashboardIndexRouteImport } from './routes/_authenticate/dashboard/index'
 
@@ -59,6 +60,12 @@ const AuthenticateMediaIdIndexRoute =
     path: '/$mediaId/',
     getParentRoute: () => AuthenticateRoute,
   } as any)
+const AuthenticateAssinaturaIndexRoute =
+  AuthenticateAssinaturaIndexRouteImport.update({
+    id: '/assinatura/',
+    path: '/assinatura/',
+    getParentRoute: () => AuthenticateRoute,
+  } as any)
 const AuthenticateContaIndexRoute = AuthenticateContaIndexRouteImport.update({
   id: '/conta/',
   path: '/conta/',
@@ -78,6 +85,7 @@ export interface FileRoutesByFullPath {
   '/sign-up': typeof AuthSignUpRoute
   '/plans': typeof AuthenticatePlansRoute
   '/$mediaId/': typeof AuthenticateMediaIdIndexRoute
+  '/assinatura/': typeof AuthenticateAssinaturaIndexRoute
   '/conta/': typeof AuthenticateContaIndexRoute
   '/dashboard/': typeof AuthenticateDashboardIndexRoute
 }
@@ -88,6 +96,7 @@ export interface FileRoutesByTo {
   '/sign-up': typeof AuthSignUpRoute
   '/plans': typeof AuthenticatePlansRoute
   '/$mediaId': typeof AuthenticateMediaIdIndexRoute
+  '/assinatura': typeof AuthenticateAssinaturaIndexRoute
   '/conta': typeof AuthenticateContaIndexRoute
   '/dashboard': typeof AuthenticateDashboardIndexRoute
 }
@@ -101,6 +110,7 @@ export interface FileRoutesById {
   '/_auth/sign-up': typeof AuthSignUpRoute
   '/_authenticate/plans': typeof AuthenticatePlansRoute
   '/_authenticate/$mediaId/': typeof AuthenticateMediaIdIndexRoute
+  '/_authenticate/assinatura/': typeof AuthenticateAssinaturaIndexRoute
   '/_authenticate/conta/': typeof AuthenticateContaIndexRoute
   '/_authenticate/dashboard/': typeof AuthenticateDashboardIndexRoute
 }
@@ -113,6 +123,7 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/plans'
     | '/$mediaId/'
+    | '/assinatura/'
     | '/conta/'
     | '/dashboard/'
   fileRoutesByTo: FileRoutesByTo
@@ -123,6 +134,7 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/plans'
     | '/$mediaId'
+    | '/assinatura'
     | '/conta'
     | '/dashboard'
   id:
@@ -135,6 +147,7 @@ export interface FileRouteTypes {
     | '/_auth/sign-up'
     | '/_authenticate/plans'
     | '/_authenticate/$mediaId/'
+    | '/_authenticate/assinatura/'
     | '/_authenticate/conta/'
     | '/_authenticate/dashboard/'
   fileRoutesById: FileRoutesById
@@ -203,6 +216,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticateMediaIdIndexRouteImport
       parentRoute: typeof AuthenticateRoute
     }
+    '/_authenticate/assinatura/': {
+      id: '/_authenticate/assinatura/'
+      path: '/assinatura'
+      fullPath: '/assinatura/'
+      preLoaderRoute: typeof AuthenticateAssinaturaIndexRouteImport
+      parentRoute: typeof AuthenticateRoute
+    }
     '/_authenticate/conta/': {
       id: '/_authenticate/conta/'
       path: '/conta'
@@ -237,6 +257,7 @@ const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
 interface AuthenticateRouteChildren {
   AuthenticatePlansRoute: typeof AuthenticatePlansRoute
   AuthenticateMediaIdIndexRoute: typeof AuthenticateMediaIdIndexRoute
+  AuthenticateAssinaturaIndexRoute: typeof AuthenticateAssinaturaIndexRoute
   AuthenticateContaIndexRoute: typeof AuthenticateContaIndexRoute
   AuthenticateDashboardIndexRoute: typeof AuthenticateDashboardIndexRoute
 }
@@ -244,6 +265,7 @@ interface AuthenticateRouteChildren {
 const AuthenticateRouteChildren: AuthenticateRouteChildren = {
   AuthenticatePlansRoute: AuthenticatePlansRoute,
   AuthenticateMediaIdIndexRoute: AuthenticateMediaIdIndexRoute,
+  AuthenticateAssinaturaIndexRoute: AuthenticateAssinaturaIndexRoute,
   AuthenticateContaIndexRoute: AuthenticateContaIndexRoute,
   AuthenticateDashboardIndexRoute: AuthenticateDashboardIndexRoute,
 }

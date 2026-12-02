@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ChevronDown, LogOut, Moon, Sun } from "lucide-react";
+import { ChevronDown, CreditCard, LogOut, Moon, Sun } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTheme } from "@/context/ThemeContext";
 import { useLogout } from "@/hooks/useAuth";
@@ -126,6 +126,24 @@ export function Topbar() {
 								<div className="p-2">
 									<button
 										type="button"
+										onClick={() => {
+											setDropdownOpen(false);
+											setMobileMenuOpen(false);
+											navigate({
+												to: "/assinatura",
+												search: { checkout: undefined },
+											});
+										}}
+										className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm hover:bg-secondary transition-colors"
+									>
+										<CreditCard className="w-4 h-4" />
+										Assinatura e cobranças
+									</button>
+								</div>
+
+								<div className="p-2">
+									<button
+										type="button"
 										onClick={() => logoutMutation.mutate()}
 										className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-destructive hover:bg-destructive/10 transition-colors"
 									>
@@ -180,10 +198,17 @@ export function Topbar() {
 									<div className="mb-4">
 										<button
 											type="button"
-											onClick={handleGoToPlanos}
+											onClick={() => {
+												setMobileMenuOpen(false);
+												navigate({
+													to: "/assinatura",
+													search: { checkout: undefined },
+												});
+											}}
 											className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm hover:bg-secondary transition-colors"
 										>
-											{TrocarIcon()} Trocar de plano
+											<CreditCard className="w-4 h-4" />
+											Assinatura e cobranças
 										</button>
 									</div>
 
