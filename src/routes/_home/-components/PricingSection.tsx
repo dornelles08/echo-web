@@ -170,7 +170,7 @@ export function PricingSection() {
 						const features = planFeaturesMap[plan.name] || [];
 						const badge = planBadgeMap[plan.name];
 						const isPopular = plan.name === "Pro";
-						const priceFormatted = priceFormatter(plan.price);
+						const priceFormatted = priceFormatter(plan.priceCents / 100);
 
 						return (
 							<div
@@ -225,7 +225,7 @@ export function PricingSection() {
 										>
 											{priceFormatted}
 										</span>
-										{plan.price > 0 && (
+										{plan.priceCents > 0 && (
 											<span
 												className={`text-sm ${
 													isPopular
@@ -277,7 +277,7 @@ export function PricingSection() {
 												: "border-2 hover:bg-emerald-50 hover:border-emerald-500 hover:text-emerald-700 dark:hover:bg-emerald-950 dark:hover:border-emerald-400"
 										}`}
 									>
-										{plan.price === 0 ? "Começar grátis" : "Assinar"}
+										{plan.priceCents === 0 ? "Começar grátis" : "Assinar"}
 									</Button>
 								</div>
 							</div>

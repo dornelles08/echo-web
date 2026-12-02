@@ -7,15 +7,10 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
+import { useBillingActions } from "@/hooks/useBillingActions";
 import { planFeaturesMap } from "@/lib/plan-features";
+import type { Plan } from "@/types/billing";
 import priceFormatter from "@/utils/priceFormatter";
-
-interface Plan {
-	id: string;
-	name: string;
-	price: number;
-	monthlyMinutesLimit: number;
-}
 
 interface PlanComparisonModalProps {
 	isOpen: boolean;
@@ -30,12 +25,33 @@ export function PlanComparisonModal({
 	currentPlan,
 	selectedPlan,
 }: PlanComparisonModalProps) {
+	const { createCheckout } = useBillingActions();
+
 	const isUpgrade =
 		selectedPlan.monthlyMinutesLimit > currentPlan.monthlyMinutesLimit;
 	const actionText = isUpgrade ? "Upgrade" : "Downgrade";
 
 	const currentFeatures = planFeaturesMap[currentPlan.name] || [];
 	const selectedFeatures = planFeaturesMap[selectedPlan.name] || [];
+
+	const handleConfirm = async () => {
+		const origin = window.location.origin;
+		const successUrl = `${origin}/plans?checkout=success`;
+		const cancelUrl = `${origin}/plans?checkout=cancel`;
+
+		try {
+			const { checkoutUrl } = await createCheckout.mutateAsync({
+				planId: selectedPlan.id,
+				successUrl,
+				cancelUrl,
+			});
+
+			window.open(checkoutUrl, "_blank");
+			onClose();
+		} catch {
+			// Erro já é tratado com mensagem amigável no hook
+		}
+	};
 
 	return (
 		<Dialog open={isOpen} onOpenChange={onClose}>
@@ -55,7 +71,7 @@ export function PlanComparisonModal({
 							</span>
 						</div>
 						<p className="mb-4 text-3xl font-bold">
-							{priceFormatter(currentPlan.price)}
+							{priceFormatter(currentPlan.priceCents / 100)}
 							<span className="text-sm font-normal text-muted-foreground">
 								/mês
 							</span>
@@ -92,7 +108,7 @@ export function PlanComparisonModal({
 							</span>
 						</div>
 						<p className="mb-4 text-3xl font-bold text-emerald-600 dark:text-emerald-400">
-							{priceFormatter(selectedPlan.price)}
+							{priceFormatter(selectedPlan.priceCents / 100)}
 							<span className="text-sm font-normal text-muted-foreground">
 								/mês
 							</span>
@@ -127,15 +143,15 @@ export function PlanComparisonModal({
 					<Button
 						size="lg"
 						className="w-full bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-700 h-12 rounded-xl font-semibold transition-all duration-300 hover:shadow-lg hover:shadow-emerald-500/25"
-						disabled
-						title="A troca de plano será habilitada junto com o faturamento."
+						onClick={handleConfirm}
+						disabled={createCheckout.isPending}
 					>
-						{actionText} em breve
+						{createCheckout.isPending
+							? "Processando..."
+							: isUpgrade
+								? "Confirmar Upgrade"
+								: "Confirmar Downgrade"}
 					</Button>
-					<p className="text-center text-xs text-muted-foreground">
-						A troca de plano ainda não está disponível. Fale com o suporte para
-						alterar seu plano.
-					</p>
 					<Button
 						variant="outline"
 						size="lg"

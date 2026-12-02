@@ -2,18 +2,14 @@ import { Check, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { planBadgeMap, planFeaturesMap } from "@/lib/plan-features";
+import type { Plan } from "@/types/billing";
 import priceFormatter from "@/utils/priceFormatter";
 
 interface PlanCardProps {
-	plan: {
-		id: string;
-		name: string;
-		description: string | null;
-		price: number;
-		monthlyMinutesLimit: number;
-	};
+	plan: Plan;
 	isCurrent?: boolean;
 	isPopular?: boolean;
+	currentPlanMinutes?: number;
 	onSelect?: () => void;
 }
 
@@ -21,12 +17,29 @@ export function PlanCard({
 	plan,
 	isCurrent,
 	isPopular,
+	currentPlanMinutes,
 	onSelect,
 }: PlanCardProps) {
 	const features = planFeaturesMap[plan.name] || [];
 	const badge = planBadgeMap[plan.name];
 
-	const priceFormatted = priceFormatter(plan.price);
+	const priceFormatted = priceFormatter(plan.priceCents / 100);
+
+	const isUpgrade =
+		currentPlanMinutes !== undefined &&
+		plan.monthlyMinutesLimit > currentPlanMinutes;
+	const isDowngrade =
+		currentPlanMinutes !== undefined &&
+		plan.monthlyMinutesLimit < currentPlanMinutes;
+
+	let buttonLabel = "Assinar";
+	if (isCurrent) {
+		buttonLabel = "Plano Atual";
+	} else if (isUpgrade) {
+		buttonLabel = "Upgrade";
+	} else if (isDowngrade) {
+		buttonLabel = "Agendar Downgrade";
+	}
 
 	return (
 		<div
@@ -93,7 +106,7 @@ export function PlanCard({
 					>
 						{priceFormatted}
 					</span>
-					{plan.price > 0 && (
+					{plan.priceCents > 0 && (
 						<span
 							className={`text-sm ${
 								isPopular ? "text-emerald-100" : "text-muted-foreground"
@@ -141,7 +154,7 @@ export function PlanCard({
 					}`}
 					disabled={isCurrent}
 				>
-					{isCurrent ? "Plano Atual" : "Escolher Plano"}
+					{buttonLabel}
 				</Button>
 			</div>
 		</div>
