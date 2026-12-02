@@ -1,18 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { api } from "@/lib/api";
-
-interface Plan {
-	id: string;
-	name: string;
-	description: string | null;
-	price: number;
-	monthlyMinutesLimit: number;
-	allowVideoUpload: boolean;
-	audioRetentionDays: number;
-	videoRetentionDays: number;
-	maxSummaryAttemptsPerMedia: number;
-}
+import type { Plan } from "@/types/billing";
 
 export const usePlans = () => {
 	return useQuery<Plan[]>({
@@ -22,6 +11,6 @@ export const usePlans = () => {
 
 			return response.data.plans;
 		},
-		staleTime: Infinity,
+		staleTime: 1000 * 60 * 5,
 	});
 };
