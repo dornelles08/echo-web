@@ -8,6 +8,7 @@ export interface UploadFileResponse {
 	key: string;
 	filename: string;
 	duration?: number;
+	uploadId: string;
 }
 
 interface CreateMediaPayload {
@@ -19,6 +20,7 @@ interface CreateMediaPayload {
 	duration?: number;
 	tags: string[];
 	prompt?: string;
+	uploadId: string;
 }
 
 export function useUploadFile() {
@@ -94,6 +96,7 @@ export function useUploadAndCreateMedia() {
 				duration: uploadResult.duration || duration,
 				tags,
 				prompt,
+				uploadId: uploadResult.uploadId,
 			});
 		},
 	});

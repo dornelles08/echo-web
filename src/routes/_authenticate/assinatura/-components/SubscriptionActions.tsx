@@ -1,3 +1,4 @@
+import { useNavigate } from "@tanstack/react-router";
 import {
 	ArrowRight,
 	CheckCircle2,
@@ -39,6 +40,7 @@ export function SubscriptionActions({
 	onReactivate,
 	onOpenPortal,
 }: SubscriptionActionsProps) {
+	const navigate = useNavigate();
 	const [confirmDialog, setConfirmDialog] = useState<{
 		type: "cancel" | "reactivate" | "downgrade";
 		plan?: Plan;
@@ -47,12 +49,54 @@ export function SubscriptionActions({
 	if (!currentPlan) return null;
 
 	const status = subscription.status;
+
+	// Plano Free: não há assinatura real no Stripe, então não há o que
+	// cancelar/reativar/alterar. Mostra apenas um botão para ver os planos.
+	const isFreePlan =
+		subscription.provider === "free" ||
+		subscription.providerSubscriptionId?.startsWith("free-") ||
+		subscription.providerCustomerId === "free" ||
+		currentPlan?.id.toLowerCase().includes("free") ||
+		currentPlan?.name.toLowerCase().includes("free");
+	if (isFreePlan) {
+		return (
+			<section className="rounded-xl border border-border bg-card p-6">
+				<h2 className="text-lg font-semibold text-foreground mb-4">
+					Ações da assinatura
+				</h2>
+				<div className="flex flex-col items-center justify-center py-16 text-center">
+					<h3 className="text-lg font-semibold text-foreground">
+						Você ainda não tem uma assinatura ativa
+					</h3>
+					<p className="text-sm text-muted-foreground mt-2 max-w-md">
+						Escolha um plano para começar a usar todos os recursos do Echo.
+					</p>
+					<Button
+						onClick={() =>
+							navigate({
+								to: "/plans",
+								search: { plan: undefined, checkout: undefined },
+							})
+						}
+						className="mt-6 bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-700"
+					>
+						Ver planos
+					</Button>
+				</div>
+			</section>
+		);
+	}
 	const isActive = status === "ACTIVE";
 	const isPending = status === "PENDING" || status === "INCOMPLETE";
 	const isCanceled = status === "CANCELED";
 	const isPastDue = status === "PAST_DUE";
 	const isCancelAtPeriodEnd = status === "CANCEL_AT_PERIOD_END";
 	const hasScheduledChange = !!subscription.scheduledPlanId;
+
+	// Detecção de customer real do Stripe (para portal de pagamento)
+	const hasStripeCustomer =
+		!!subscription.providerCustomerId &&
+		subscription.providerCustomerId.startsWith("cus_");
 
 	const higherPlans = plans.filter(
 		(p) =>
@@ -65,40 +109,83 @@ export function SubscriptionActions({
 			p.id !== currentPlan.id,
 	);
 
+	// Downgrade para Free encerra a assinatura paga (mesmo efeito de cancelar),
+	// então não faz sentido mostrar as duas ações ao mesmo tempo.
+	const hasFreeDowngrade = lowerPlans.some(
+		(plan) => plan.name.toLowerCase() === "free",
+	);
+
+	const ActionButton = ({
+		children,
+		onClick,
+		variant = "default",
+		className,
+	}: {
+		children: React.ReactNode;
+		onClick: () => void;
+		variant?: "default" | "outline" | "destructive";
+		className?: string;
+	}) => (
+		<Button
+			onClick={onClick}
+			variant={variant}
+			className={`w-full justify-between ${className ?? ""}`}
+		>
+			{children}
+		</Button>
+	);
+
 	return (
 		<section className="rounded-xl border border-border bg-card p-6">
-			<h2 className="text-lg font-semibold mb-4">Ações da assinatura</h2>
+			<h2 className="text-lg font-semibold text-foreground mb-4">
+				Ações da assinatura
+			</h2>
 
 			{/* Estado pendente / incompleto */}
 			{isPending && (
-				<div className="mb-6 rounded-lg border border-border p-4">
-					<p className="text-sm text-muted-foreground mb-3">
-						Sua assinatura está sendo processada. Aguarde a confirmação do
-						pagamento para continuar.
-					</p>
-					<Button variant="outline" onClick={() => window.location.reload()}>
-						<RefreshCw className="w-4 h-4 mr-2" /> Atualizar status
-					</Button>
+				<div className="mb-6 rounded-lg border border-emerald-100 bg-emerald-50/50 p-4 dark:border-emerald-900/30 dark:bg-emerald-950/10">
+					<div className="flex items-start gap-3">
+						<RefreshCw className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
+						<div>
+							<p className="text-sm text-emerald-700 dark:text-emerald-400 mb-1">
+								Sua assinatura está sendo processada.
+							</p>
+							<p className="text-xs text-emerald-600 dark:text-emerald-400">
+								Aguarde a confirmação do pagamento para continuar.
+							</p>
+						</div>
+					</div>
+					<div className="mt-4">
+						<ActionButton
+							onClick={() => window.location.reload()}
+							variant="outline"
+							className="border-emerald-600 text-emerald-700 dark:border-emerald-400 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/20"
+						>
+							<RefreshCw className="w-4 h-4 mr-2" />
+							Atualizar status
+						</ActionButton>
+					</div>
 				</div>
 			)}
 
 			{/* Contratar (sem plano ativo ou free) */}
 			{!isActive && !isPending && !isCanceled && !isCancelAtPeriodEnd && (
 				<div className="space-y-3">
-					<h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+					<h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
 						Contratar plano
 					</h3>
 					{higherPlans.map((plan) => (
-						<Button
+						<ActionButton
 							key={plan.id}
 							onClick={() => onCheckout(plan.id)}
-							className="w-full justify-between"
+							variant="default"
+							className="bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-700"
 						>
-							<span>
+							<span className="text-sm text-white">
 								{plan.name} • {formatCurrencyBRL(plan.priceCents)}
 							</span>
-							<ArrowRight className="w-4 h-4" />
-						</Button>
+							<ArrowRight className="w-3.5 h-3.5 text-white" />
+						</ActionButton>
 					))}
 				</div>
 			)}
@@ -106,23 +193,24 @@ export function SubscriptionActions({
 			{/* Upgrade (plano ativo) */}
 			{isActive && higherPlans.length > 0 && (
 				<div className="mt-6 space-y-3">
-					<h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+					<h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
 						Upgrade
 					</h3>
 					<p className="text-xs text-muted-foreground mb-3">
 						Imediato. O novo preço vale a partir do próximo ciclo.
 					</p>
 					{higherPlans.map((plan) => (
-						<Button
+						<ActionButton
 							key={plan.id}
 							onClick={() => onChangePlan(plan.id)}
-							className="w-full justify-between"
+							variant="default"
+							className="bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-700"
 						>
-							<span>
+							<span className="text-sm text-white">
 								{plan.name} • {formatCurrencyBRL(plan.priceCents)}
 							</span>
-							<ArrowRight className="w-4 h-4" />
-						</Button>
+							<ArrowRight className="w-3.5 h-3.5 text-white" />
+						</ActionButton>
 					))}
 				</div>
 			)}
@@ -130,35 +218,35 @@ export function SubscriptionActions({
 			{/* Downgrade agendado */}
 			{isActive && lowerPlans.length > 0 && !hasScheduledChange && (
 				<div className="mt-6 space-y-3">
-					<h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+					<h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
 						Downgrade (agendado)
 					</h3>
 					<p className="text-xs text-muted-foreground mb-3">
 						O novo plano vale a partir do fim do período atual.
 					</p>
 					{lowerPlans.map((plan) => (
-						<Button
+						<ActionButton
 							key={plan.id}
-							variant="outline"
 							onClick={() => setConfirmDialog({ type: "downgrade", plan })}
-							className="w-full justify-between border-stone-300 dark:border-stone-700 hover:border-stone-400 dark:hover:border-stone-500"
+							variant="outline"
+							className="border-stone-200 text-stone-700 hover:border-stone-400 hover:bg-stone-50 dark:border-stone-700 dark:text-stone-300 dark:hover:border-stone-500 dark:hover:bg-stone-800/50"
 						>
-							<span>
+							<span className="text-sm">
 								{plan.name} • {formatCurrencyBRL(plan.priceCents)}
 							</span>
-							<ArrowRight className="w-4 h-4" />
-						</Button>
+							<ArrowRight className="w-3.5 h-3.5" />
+						</ActionButton>
 					))}
 				</div>
 			)}
 
 			{/* Mudança já agendada */}
 			{hasScheduledChange && subscription.scheduledPlanId && (
-				<div className="mt-6 rounded-lg border border-emerald-100 bg-emerald-50 dark:bg-emerald-950/10 p-4 border-emerald-200 dark:border-emerald-800">
+				<div className="mt-6 rounded-lg border border-emerald-100 bg-emerald-50/50 p-4 dark:border-emerald-900/30 dark:bg-emerald-950/10">
 					<p className="text-xs text-emerald-700 dark:text-emerald-300 mb-1">
 						Mudança agendada
 					</p>
-					<p className="text-sm text-foreground">
+					<p className="text-xs text-foreground">
 						Seu plano será alterado no fim do período atual. Sem custos
 						adicionais neste ciclo.
 					</p>
@@ -166,62 +254,65 @@ export function SubscriptionActions({
 			)}
 
 			{/* Cancelar */}
-			{(isActive || isCancelAtPeriodEnd || isPastDue) && !isCanceled && (
+			{(isActive || isCancelAtPeriodEnd || isPastDue) &&
+				!isCanceled &&
+				!hasFreeDowngrade && (
 				<div className="mt-6 space-y-3">
-					<h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+					<h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
 						Cancelar assinatura
 					</h3>
 					<p className="text-xs text-muted-foreground mb-3">
 						O acesso é mantido até o fim do período atual.
 					</p>
-					<Button
-						variant="destructive"
+					<ActionButton
 						onClick={() => setConfirmDialog({ type: "cancel" })}
-						className="w-full"
+						variant="destructive"
+						className="bg-destructive hover:bg-destructive/90 text-destructive-foreground"
 					>
 						<Trash2 className="w-4 h-4 mr-2" /> Cancelar plano
-					</Button>
+					</ActionButton>
 				</div>
 			)}
 
 			{/* Reativar */}
 			{isCanceled && (
 				<div className="mt-6 space-y-3">
-					<h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+					<h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
 						Reativar assinatura
 					</h3>
 					<p className="text-xs text-muted-foreground mb-3">
 						Desfaz o cancelamento antes do fim do período.
 					</p>
-					<Button
+					<ActionButton
 						onClick={() => setConfirmDialog({ type: "reactivate" })}
-						className="w-full bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-700"
+						variant="default"
+						className="bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-700"
 					>
 						<CheckCircle2 className="w-4 h-4 mr-2" /> Reativar plano
-					</Button>
+					</ActionButton>
 				</div>
 			)}
 
 			{/* Alterar cartão / Portal */}
-			<div className="mt-6 space-y-3">
-				<h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">
-					Meio de pagamento
-				</h3>
-				<p className="text-xs text-muted-foreground mb-3">
-					Atualize cartão, veja faturas e gerencie sua assinatura no portal do
-					cliente.
-				</p>
-				<Button
-					variant="outline"
-					onClick={onOpenPortal}
-					className="w-full justify-between border-stone-300 dark:border-stone-700 hover:border-stone-400 dark:hover:border-stone-500"
-				>
-					<span>
+			{hasStripeCustomer && (
+				<div className="mt-6 space-y-3">
+					<h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+						Meio de pagamento
+					</h3>
+					<p className="text-xs text-muted-foreground mb-3">
+						Atualize cartão, veja faturas e gerencie sua assinatura no portal do
+						cliente.
+					</p>
+					<ActionButton
+						onClick={onOpenPortal}
+						variant="outline"
+						className="border-stone-200 text-stone-700 hover:border-stone-400 hover:bg-stone-50 dark:border-stone-700 dark:text-stone-300 dark:hover:border-stone-500 dark:hover:bg-stone-800/50"
+					>
 						<CreditCard className="w-4 h-4 mr-2" /> Alterar cartão
-					</span>
-					<ArrowRight className="w-4 h-4" />
-				</Button>
-			</div>
+						<ArrowRight className="w-3.5 h-3.5" />
+					</ActionButton>
+				</div>
+			)}
 
 			{/* Dialogs de confirmação */}
 			{confirmDialog && (
@@ -231,7 +322,7 @@ export function SubscriptionActions({
 				>
 					<DialogContent>
 						<DialogHeader>
-							<DialogTitle>
+							<DialogTitle className="text-foreground">
 								{confirmDialog.type === "cancel"
 									? "Cancelar assinatura?"
 									: confirmDialog.type === "reactivate"
@@ -247,7 +338,11 @@ export function SubscriptionActions({
 							</DialogDescription>
 						</DialogHeader>
 						<div className="flex gap-3 pt-6">
-							<Button variant="outline" onClick={() => setConfirmDialog(null)}>
+							<Button
+								variant="outline"
+								onClick={() => setConfirmDialog(null)}
+								className="flex-1 border-stone-200 text-stone-700 hover:bg-stone-50 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800/50"
+							>
 								Não
 							</Button>
 							<Button
@@ -266,10 +361,10 @@ export function SubscriptionActions({
 								}}
 								className={
 									confirmDialog.type === "cancel"
-										? "bg-destructive text-white hover:bg-destructive/90"
+										? "bg-destructive hover:bg-destructive/90 text-destructive-foreground"
 										: confirmDialog.type === "reactivate"
 											? "bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-700"
-											: "bg-primary text-primary-foreground hover:bg-primary/90"
+											: "bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-700"
 								}
 							>
 								{confirmDialog.type === "cancel"

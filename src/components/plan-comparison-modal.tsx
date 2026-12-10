@@ -17,6 +17,16 @@ interface PlanComparisonModalProps {
 	onClose: () => void;
 	currentPlan: Plan;
 	selectedPlan: Plan;
+	/**
+	 * Ação customizada de confirmação (ex.: change plan direto). Quando
+	 * fornecido, substitui o fluxo de checkout do Stripe.
+	 */
+	onConfirm?: (planId: string) => void | Promise<void>;
+	/**
+	 * Estado de loading externo (ex.: createCheckout.isPending). Quando
+	 * fornecido, sobrescreve o cálculo interno de isPending.
+	 */
+	isPending?: boolean;
 }
 
 export function PlanComparisonModal({
@@ -24,8 +34,10 @@ export function PlanComparisonModal({
 	onClose,
 	currentPlan,
 	selectedPlan,
+	onConfirm,
+	isPending: externalIsPending,
 }: PlanComparisonModalProps) {
-	const { createCheckout } = useBillingActions();
+	const { createCheckout, changePlan } = useBillingActions();
 
 	const isUpgrade =
 		selectedPlan.monthlyMinutesLimit > currentPlan.monthlyMinutesLimit;
@@ -34,7 +46,20 @@ export function PlanComparisonModal({
 	const currentFeatures = planFeaturesMap[currentPlan.name] || [];
 	const selectedFeatures = planFeaturesMap[selectedPlan.name] || [];
 
+	const isPending =
+		externalIsPending ?? (onConfirm ? changePlan.isPending : createCheckout.isPending);
+
 	const handleConfirm = async () => {
+		if (onConfirm) {
+			try {
+				await onConfirm(selectedPlan.id);
+				onClose();
+			} catch {
+				// Erro já é tratado com mensagem amigável no caller
+			}
+			return;
+		}
+
 		const origin = window.location.origin;
 		const successUrl = `${origin}/plans?checkout=success`;
 		const cancelUrl = `${origin}/plans?checkout=cancel`;
@@ -144,9 +169,9 @@ export function PlanComparisonModal({
 						size="lg"
 						className="w-full bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-700 h-12 rounded-xl font-semibold transition-all duration-300 hover:shadow-lg hover:shadow-emerald-500/25"
 						onClick={handleConfirm}
-						disabled={createCheckout.isPending}
+						disabled={isPending}
 					>
-						{createCheckout.isPending
+						{isPending
 							? "Processando..."
 							: isUpgrade
 								? "Confirmar Upgrade"

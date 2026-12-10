@@ -117,7 +117,7 @@ export function PricingSection() {
 
 	const handlePlanClick = (planId: string) => {
 		if (isLoggedIn) {
-			navigate({ to: "/plans", search: { plan: planId } });
+			navigate({ to: "/plans", search: { plan: planId, checkout: undefined } });
 		} else {
 			navigate({ to: "/sign-in", search: { plan: planId } });
 		}

@@ -3,14 +3,25 @@ import {
 	useNavigate,
 	useSearch,
 } from "@tanstack/react-router";
+import { AlertCircle, RefreshCw } from "lucide-react";
 import { useState } from "react";
+import { PlanComparisonModal } from "@/components/plan-comparison-modal";
+import { Button } from "@/components/ui/button";
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogHeader,
+	DialogTitle,
+} from "@/components/ui/dialog";
+import { useToast } from "@/context/ToastContext";
 import { useBillingActions } from "@/hooks/useBillingActions";
 import { usePlans } from "@/hooks/usePlans";
 import { useSubscription } from "@/hooks/useSubscription";
 import { useUserLimits } from "@/hooks/useUserLimits";
 import { getApiErrorMessage } from "@/lib/api-error";
-import type { Plan, Subscription } from "@/types/billing";
-
+import { logError, logEvent } from "@/lib/logger";
+import type { Plan } from "@/types/billing";
 import { EmptyState } from "./-components/EmptyState";
 import { PaymentsHistory } from "./-components/PaymentsHistory";
 import { SubscriptionActions } from "./-components/SubscriptionActions";
@@ -38,15 +49,20 @@ function AssinaturaPage() {
 	const {
 		createCheckout,
 		changePlan,
+		retryPayment,
 		cancelSubscription,
 		reactivateSubscription,
 		createPortalSession,
 	} = useBillingActions();
 
+	const { showToast } = useToast();
+
 	const [checkoutStatus, setCheckoutStatus] = useState<
 		"idle" | "success" | "cancel" | "confirming"
 	>("idle");
 	const [error, setError] = useState<string | null>(null);
+	const [confirmChangePlan, setConfirmChangePlan] = useState<Plan | null>(null);
+	const [resolvePaymentOpen, setResolvePaymentOpen] = useState(false);
 
 	const isLoading = isSubscriptionLoading || isPlansLoading || isLimitsLoading;
 
@@ -79,7 +95,7 @@ function AssinaturaPage() {
 		setCheckoutStatus("cancel");
 	}
 
-	const hasSubscription = !!subscription?.plan;
+	const hasSubscription = !!subscription;
 	const showPendingConfirmation =
 		checkoutStatus === "confirming" || checkoutStatus === "success";
 
@@ -99,7 +115,10 @@ function AssinaturaPage() {
 						description="Escolha um plano para começar a usar todos os recursos do Echo."
 						actionLabel="Ver planos"
 						onAction={() =>
-							navigate({ to: "/plans", search: { plan: undefined } })
+							navigate({
+								to: "/plans",
+								search: { plan: undefined, checkout: undefined },
+							})
 						}
 					/>
 				</div>
@@ -118,6 +137,21 @@ function AssinaturaPage() {
 	}
 
 	const currentPlan: Plan | null = subscription.plan ?? null;
+
+	const status = subscription.status;
+	const isActive = status === "ACTIVE";
+	const isPending = status === "PENDING" || status === "INCOMPLETE";
+
+	// Verificar se checkout pendente está expirado (24h)
+	const checkoutExpirationDate = subscription
+		? subscription.checkoutExpiresAt
+			? new Date(subscription.checkoutExpiresAt)
+			: new Date(subscription.createdAt)
+		: null;
+	const hoursPending = checkoutExpirationDate
+		? (Date.now() - checkoutExpirationDate.getTime()) / (1000 * 60 * 60)
+		: 0;
+	const isCheckoutOverdue = isPending && hoursPending >= 24;
 
 	const handleCheckout = async (planId: string) => {
 		const plan = plans.find((p) => p.id === planId);
@@ -141,13 +175,65 @@ function AssinaturaPage() {
 		}
 	};
 
-	const handleChangePlan = async (planId: string) => {
+	const handleChangePlan = (planId: string) => {
+		const plan = plans.find((p) => p.id === planId);
+		if (!plan) return;
 		setError(null);
+		setConfirmChangePlan(plan);
+	};
+
+	const handleConfirmChangePlan = async (planId: string) => {
+		setError(null);
+		setConfirmChangePlan(null);
 		try {
 			await changePlan.mutateAsync({ planId });
+			showToast(
+				"Plano alterado com sucesso. O novo preço vale a partir do próximo ciclo.",
+				"success",
+			);
 		} catch (err) {
 			setError(getApiErrorMessage(err));
 		}
+	};
+
+	const handleResolvePayment = async () => {
+		setResolvePaymentOpen(false);
+		if (!subscription) return;
+
+		await logEvent("payment_retry", {
+			planId: subscription.plan?.id,
+			planName: subscription.plan?.name,
+			fromPlan: user.plan?.id,
+			fromPlanName: user.plan?.name,
+		});
+
+		try {
+			const result = await retryPayment.mutateAsync();
+
+			if (result.action === "activated") {
+				setError(null);
+				window.location.reload();
+				return;
+			}
+
+			if (result.action === "needs_checkout" && result.checkoutUrl) {
+				window.location.href = result.checkoutUrl;
+				return;
+			}
+
+			setError(result.message || "Não foi possível resolver o pagamento.");
+		} catch (err) {
+			await logError(err, {
+				action: "payment_retry",
+				planId: subscription.plan?.id,
+				planName: subscription.plan?.name,
+			});
+			setError(getApiErrorMessage(err));
+		}
+	};
+
+	const handleCloseResolvePayment = () => {
+		setResolvePaymentOpen(false);
 	};
 
 	const handleCancel = async () => {
@@ -189,6 +275,22 @@ function AssinaturaPage() {
 						Gerencie seu plano, faturas e meios de pagamento.
 					</p>
 				</div>
+
+				{/* Alerta visual de processamento (PENDING < 24h) */}
+				{isPending && !isCheckoutOverdue && (
+					<div className="mb-6 rounded-lg p-4 border-emerald-500/50 bg-emerald-50/50 dark:bg-emerald-950/10">
+						<div className="flex flex-col items-center text-center py-4">
+							<div className="w-12 h-12 rounded-full border-4 border-emerald-200 border-t-emerald-500 animate-spin mb-3" />
+							<h3 className="font-semibold text-emerald-700 dark:text-emerald-300 mb-1">
+								Assinatura sendo processada
+							</h3>
+							<p className="text-sm text-emerald-600 dark:text-emerald-400 max-w-xs">
+								Aguarde a confirmação do pagamento. Você será notificado quando
+								a ativação for concluída.
+							</p>
+						</div>
+					</div>
+				)}
 
 				{error && (
 					<div
@@ -244,6 +346,83 @@ function AssinaturaPage() {
 						/>
 					</div>
 				</div>
+
+				{/* Alerta de suporte para checkout pendente há mais de 24h */}
+				{isCheckoutOverdue && (
+					<Dialog open onOpenChange={handleCloseResolvePayment}>
+						<DialogContent className="max-w-md">
+							<DialogHeader>
+								<DialogTitle className="flex items-center justify-between gap-2">
+									<AlertCircle className="w-5 h-5 text-destructive" />
+									Pagamento pendente há mais de 24 horas
+								</DialogTitle>
+							</DialogHeader>
+							<DialogDescription className="pt-2">
+								Seu checkout está pendente há mais de 24 horas. Tente novamente
+								ou entre em contato com o suporte.
+							</DialogDescription>
+							<div className="flex flex-col gap-3 pt-6">
+								<Button
+									onClick={handleResolvePayment}
+									className="w-full bg-destructive hover:bg-destructive/90 text-destructive-foreground"
+								>
+									Tentar pagamento novamente
+								</Button>
+								<Button
+									variant="outline"
+									onClick={handleCloseResolvePayment}
+									className="w-full"
+								>
+									Fechar
+								</Button>
+							</div>
+						</DialogContent>
+					</Dialog>
+				)}
+
+				{/* Modal de resolução de pagamento pendente */}
+				{isPending && !isCheckoutOverdue && resolvePaymentOpen && (
+					<Dialog open onOpenChange={handleCloseResolvePayment}>
+						<DialogContent className="max-w-md text-center">
+							<DialogHeader>
+								<DialogTitle className="flex items-center justify-center gap-2">
+									<RefreshCw className="w-8 h-8 text-emerald-600" />
+									Resolver pagamento
+								</DialogTitle>
+								<DialogDescription className="pt-2">
+									Seu pagamento está pendente. Deseja tentar criar um novo
+									checkout para o plano {subscription?.plan?.name}?
+								</DialogDescription>
+							</DialogHeader>
+							<div className="flex flex-col gap-3 pt-6">
+								<Button
+									onClick={handleResolvePayment}
+									className="w-full bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-700"
+								>
+									Tentar pagamento novamente
+								</Button>
+								<Button
+									variant="outline"
+									onClick={handleCloseResolvePayment}
+									className="w-full"
+								>
+									Cancelar
+								</Button>
+							</div>
+						</DialogContent>
+					</Dialog>
+				)}
+
+				{/* Modal de confirmação de upgrade/downgrade */}
+				{currentPlan && confirmChangePlan && (
+					<PlanComparisonModal
+						isOpen={!!confirmChangePlan}
+						onClose={() => setConfirmChangePlan(null)}
+						currentPlan={currentPlan}
+						selectedPlan={confirmChangePlan}
+						onConfirm={handleConfirmChangePlan}
+					/>
+				)}
 			</div>
 		</div>
 	);

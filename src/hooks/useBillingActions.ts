@@ -20,6 +20,16 @@ interface PortalSessionInput {
 	returnUrl: string;
 }
 
+interface RetryPaymentResponse {
+	action: "activated" | "needs_checkout" | "error";
+	subscriptionId: string;
+	status: string;
+	planId: string | null;
+	planName: string | null;
+	checkoutUrl: string | null;
+	message: string;
+}
+
 export function useBillingActions() {
 	const queryClient = useQueryClient();
 
@@ -32,6 +42,30 @@ export function useBillingActions() {
 			const response = await api.post<CheckoutResponse>(
 				"/me/subscription/checkout",
 				{ planId, successUrl, cancelUrl },
+			);
+			return response.data;
+		},
+		onMutate: async () => {
+			await queryClient.cancelQueries({ queryKey: subscriptionQueryKey });
+		},
+		onSuccess: async () => {
+			await queryClient.invalidateQueries({ queryKey: subscriptionQueryKey });
+			await queryClient.invalidateQueries({ queryKey: ["plans"] });
+		},
+		onError: (error) => {
+			throw new Error(getApiErrorMessage(error));
+		},
+	});
+
+	const retryPayment = useMutation<
+		RetryPaymentResponse,
+		AxiosError,
+		void
+	>({
+		mutationFn: async () => {
+			const response = await api.post<RetryPaymentResponse>(
+				"/me/subscription/retry-payment",
+				{},
 			);
 			return response.data;
 		},
@@ -124,5 +158,6 @@ export function useBillingActions() {
 		cancelSubscription,
 		reactivateSubscription,
 		createPortalSession,
+		retryPayment,
 	};
 }

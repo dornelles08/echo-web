@@ -9,10 +9,8 @@ export function useSubscription() {
 	return useQuery<Subscription>({
 		queryKey: subscriptionQueryKey,
 		queryFn: async () => {
-			const response = await api.get<{ subscription: Subscription }>(
-				"/me/subscription",
-			);
-			return response.data.subscription;
+			const response = await api.get<Subscription>("/me/subscription");
+			return response.data;
 		},
 		staleTime: 1000 * 60,
 	});

@@ -11,6 +11,7 @@ interface PlanCardProps {
 	isPopular?: boolean;
 	currentPlanMinutes?: number;
 	onSelect?: () => void;
+	isBlocked?: boolean;
 }
 
 export function PlanCard({
@@ -19,6 +20,7 @@ export function PlanCard({
 	isPopular,
 	currentPlanMinutes,
 	onSelect,
+	isBlocked = false,
 }: PlanCardProps) {
 	const features = planFeaturesMap[plan.name] || [];
 	const badge = planBadgeMap[plan.name];
@@ -148,13 +150,17 @@ export function PlanCard({
 					onClick={onSelect}
 					variant={isPopular ? "default" : "outline"}
 					className={`w-full h-12 rounded-xl font-semibold transition-all duration-300 ${
-						isPopular
-							? "bg-white text-emerald-700 hover:bg-emerald-50"
-							: "border-2 hover:bg-emerald-50 hover:border-emerald-500 hover:text-emerald-700 dark:hover:bg-emerald-950 dark:hover:border-emerald-400"
+						isBlocked
+							? "opacity-50 cursor-not-allowed border-stone-300 dark:border-stone-700"
+							: isPopular
+								? "bg-white text-emerald-700 hover:bg-emerald-50"
+								: "border-2 hover:bg-emerald-50 hover:border-emerald-500 hover:text-emerald-700 dark:hover:bg-emerald-950 dark:hover:border-emerald-400"
 					}`}
-					disabled={isCurrent}
+					disabled={isCurrent || isBlocked}
 				>
-					{buttonLabel}
+					{isBlocked
+						? "Indisponível"
+						: buttonLabel}
 				</Button>
 			</div>
 		</div>

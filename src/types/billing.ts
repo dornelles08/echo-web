@@ -17,7 +17,7 @@ export interface SubscriptionPlan {
 export interface Subscription {
 	id: string;
 	plan: SubscriptionPlan | null;
-	status: string;
+	status: SubscriptionStatus;
 	billingType: string;
 	currentPeriodStart: string;
 	currentPeriodEnd: string;
@@ -30,6 +30,9 @@ export interface Subscription {
 	pastDueSince: string | null;
 	createdAt: string;
 	updatedAt: string;
+	provider: string | null;
+	providerCustomerId: string | null;
+	providerSubscriptionId: string | null;
 }
 
 export interface Payment {
@@ -38,7 +41,7 @@ export interface Payment {
 	amountDueCents: number;
 	amountPaidCents: number;
 	currency: string;
-	status: string;
+	status: SubscriptionStatus;
 	periodStart: string;
 	periodEnd: string;
 	dueDate: string | null;
@@ -55,7 +58,7 @@ export interface Payment {
 export interface CheckoutResponse {
 	checkoutUrl: string;
 	subscriptionId: string;
-	status: string;
+	status: SubscriptionStatus;
 }
 
 export interface PortalSessionResponse {

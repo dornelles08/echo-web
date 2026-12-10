@@ -220,7 +220,7 @@ function ContaPage() {
 					</p>
 					<Button
 						onClick={() =>
-							navigate({ to: "/plans", search: { plan: undefined } })
+							navigate({ to: "/plans", search: { plan: undefined, checkout: undefined } })
 						}
 						className="w-full bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-700"
 					>
@@ -240,7 +240,7 @@ function ContaPage() {
 						</p>
 						<Button
 							onClick={() =>
-								navigate({ to: "/plans", search: { plan: undefined } })
+								navigate({ to: "/plans", search: { plan: undefined, checkout: undefined } })
 							}
 							className="w-full bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-700"
 						>
