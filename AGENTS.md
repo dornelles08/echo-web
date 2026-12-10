@@ -130,3 +130,15 @@ pnpm format
 - **Logger de front**: `src/lib/logger.ts` fornece `getOrCreateTraceId()`, `sendLogToLoki()`, `logError()` e `logEvent()`. O traceId é persistido em `sessionStorage` e enviado no header `X-Trace-ID` de todas as requisições da API (via interceptor de request do Axios).
 - **Axios interceptors**: `src/lib/api.ts` injeta `X-Trace-ID` em toda requisição e captura o `X-Trace-ID` da resposta para atualizar o sessionStorage. Erros de API são logados automaticamente via `logError()`.
 - **Env vars**: `VITE_SENTRY_DSN`, `VITE_LOKI_URL`, `VITE_API_URL`.
+
+## Commits e hooks (pre-commit / pre-push)
+
+O repositório usa `husky` com `pre-commit` (`lint` + `typecheck`) e `pre-push` (`test`).
+
+**Regra obrigatória:** ao fazer `git commit` ou `git push`, **nunca pule** os hooks com `--no-verify` (pre-commit) nem `--no-verify` / `push --no-verify` (pre-push). Se o `pre-commit` ou `pre-push` falhar, você deve **corrigir os erros** relatados antes de comitar — mesmo que os arquivos com erro não tenham sido alterados por você. O objetivo é manter a árvore sempre passando no lint, typecheck e testes.
+
+Fluxo correto quando o hook falha:
+1. Leia o diagnóstico emitido pelo Biome / tsc / vitest.
+2. Corrija os arquivos indicados (incluindo erros pré-existentes, se houver).
+3. Refaça `git add` e tente o commit novamente.
+4. Só use `--no-verify` em caso de emergência explícita e documentada pelo time, nunca como rotina.
