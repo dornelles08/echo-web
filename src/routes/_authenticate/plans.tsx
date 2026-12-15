@@ -46,7 +46,7 @@ function PlansPage() {
 		"success" | "cancel" | null
 	>(null);
 	const [resolvePaymentOpen, setResolvePaymentOpen] = useState(false);
-	const [error, setError] = useState<string | null>(null);
+	const [_error, setError] = useState<string | null>(null);
 
 	const { createCheckout, changePlan, retryPayment } = useBillingActions();
 
@@ -150,14 +150,14 @@ function PlansPage() {
 	// Pode fazer change plan (upgrade/downgrade) quando está ativo e não é Free
 	const canChangePlan = isActive && !isFreePlan;
 
-	const higherPlans = currentPlan
+	const _higherPlans = currentPlan
 		? plans.filter(
 				(p) =>
 					p.monthlyMinutesLimit > currentPlan.monthlyMinutesLimit &&
 					p.id !== currentPlan.id,
 			)
 		: [];
-	const lowerPlans = currentPlan
+	const _lowerPlans = currentPlan
 		? plans.filter(
 				(p) =>
 					p.monthlyMinutesLimit < currentPlan.monthlyMinutesLimit &&

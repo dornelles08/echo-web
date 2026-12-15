@@ -47,7 +47,8 @@ export function PlanComparisonModal({
 	const selectedFeatures = planFeaturesMap[selectedPlan.name] || [];
 
 	const isPending =
-		externalIsPending ?? (onConfirm ? changePlan.isPending : createCheckout.isPending);
+		externalIsPending ??
+		(onConfirm ? changePlan.isPending : createCheckout.isPending);
 
 	const handleConfirm = async () => {
 		if (onConfirm) {

@@ -1,7 +1,5 @@
 import * as Sentry from "@sentry/react";
 
-import { getOrCreateTraceId } from "./logger";
-
 export function initSentry() {
 	const dsn = import.meta.env.VITE_SENTRY_DSN;
 
@@ -16,7 +14,7 @@ export function initSentry() {
 		tracesSampleRate: import.meta.env.PROD ? 0.1 : 1.0,
 		beforeSend(event) {
 			// Não enviar dados sensíveis do usuário (senhas, tokens) para o Sentry
-			if (event.request && event.request.data) {
+			if (event.request?.data) {
 				const data = event.request.data as Record<string, unknown>;
 				if (data.password) {
 					data.password = "[REDACTED]";

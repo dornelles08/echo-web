@@ -57,11 +57,7 @@ export function useBillingActions() {
 		},
 	});
 
-	const retryPayment = useMutation<
-		RetryPaymentResponse,
-		AxiosError,
-		void
-	>({
+	const retryPayment = useMutation<RetryPaymentResponse, AxiosError, void>({
 		mutationFn: async () => {
 			const response = await api.post<RetryPaymentResponse>(
 				"/me/subscription/retry-payment",

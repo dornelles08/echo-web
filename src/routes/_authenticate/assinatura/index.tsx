@@ -139,7 +139,7 @@ function AssinaturaPage() {
 	const currentPlan: Plan | null = subscription.plan ?? null;
 
 	const status = subscription.status;
-	const isActive = status === "ACTIVE";
+	const _isActive = status === "ACTIVE";
 	const isPending = status === "PENDING" || status === "INCOMPLETE";
 
 	// Verificar se checkout pendente está expirado (24h)

@@ -1,7 +1,7 @@
 import axios, { type AxiosError } from "axios";
 
 import { getApiErrorMessage } from "./api-error";
-import { getOrCreateTraceId, logError, logEvent } from "./logger";
+import { getOrCreateTraceId, logError } from "./logger";
 
 export * from "./api-error";
 

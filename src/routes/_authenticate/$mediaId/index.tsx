@@ -82,7 +82,10 @@ function MediaDetailsPage() {
 	};
 
 	const handleUpgrade = () => {
-		navigate({ to: "/plans", search: { plan: undefined, checkout: undefined } });
+		navigate({
+			to: "/plans",
+			search: { plan: undefined, checkout: undefined },
+		});
 	};
 
 	return (

@@ -59,7 +59,10 @@ function RouteComponent() {
 		try {
 			await loginMutation.mutateAsync(data);
 			if (planId) {
-				navigate({ to: "/plans", search: { plan: planId, checkout: undefined } });
+				navigate({
+					to: "/plans",
+					search: { plan: planId, checkout: undefined },
+				});
 			} else {
 				navigate({ to: "/dashboard", search: { page: 1 } });
 			}

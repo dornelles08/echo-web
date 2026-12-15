@@ -158,9 +158,7 @@ export function PlanCard({
 					}`}
 					disabled={isCurrent || isBlocked}
 				>
-					{isBlocked
-						? "Indisponível"
-						: buttonLabel}
+					{isBlocked ? "Indisponível" : buttonLabel}
 				</Button>
 			</div>
 		</div>

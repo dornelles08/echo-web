@@ -115,26 +115,6 @@ export function SubscriptionActions({
 		(plan) => plan.name.toLowerCase() === "free",
 	);
 
-	const ActionButton = ({
-		children,
-		onClick,
-		variant = "default",
-		className,
-	}: {
-		children: React.ReactNode;
-		onClick: () => void;
-		variant?: "default" | "outline" | "destructive";
-		className?: string;
-	}) => (
-		<Button
-			onClick={onClick}
-			variant={variant}
-			className={`w-full justify-between ${className ?? ""}`}
-		>
-			{children}
-		</Button>
-	);
-
 	return (
 		<section className="rounded-xl border border-border bg-card p-6">
 			<h2 className="text-lg font-semibold text-foreground mb-4">
@@ -156,14 +136,14 @@ export function SubscriptionActions({
 						</div>
 					</div>
 					<div className="mt-4">
-						<ActionButton
+						<Button
 							onClick={() => window.location.reload()}
 							variant="outline"
 							className="border-emerald-600 text-emerald-700 dark:border-emerald-400 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/20"
 						>
 							<RefreshCw className="w-4 h-4 mr-2" />
 							Atualizar status
-						</ActionButton>
+						</Button>
 					</div>
 				</div>
 			)}
@@ -175,7 +155,7 @@ export function SubscriptionActions({
 						Contratar plano
 					</h3>
 					{higherPlans.map((plan) => (
-						<ActionButton
+						<Button
 							key={plan.id}
 							onClick={() => onCheckout(plan.id)}
 							variant="default"
@@ -185,7 +165,7 @@ export function SubscriptionActions({
 								{plan.name} • {formatCurrencyBRL(plan.priceCents)}
 							</span>
 							<ArrowRight className="w-3.5 h-3.5 text-white" />
-						</ActionButton>
+						</Button>
 					))}
 				</div>
 			)}
@@ -200,7 +180,7 @@ export function SubscriptionActions({
 						Imediato. O novo preço vale a partir do próximo ciclo.
 					</p>
 					{higherPlans.map((plan) => (
-						<ActionButton
+						<Button
 							key={plan.id}
 							onClick={() => onChangePlan(plan.id)}
 							variant="default"
@@ -210,7 +190,7 @@ export function SubscriptionActions({
 								{plan.name} • {formatCurrencyBRL(plan.priceCents)}
 							</span>
 							<ArrowRight className="w-3.5 h-3.5 text-white" />
-						</ActionButton>
+						</Button>
 					))}
 				</div>
 			)}
@@ -225,7 +205,7 @@ export function SubscriptionActions({
 						O novo plano vale a partir do fim do período atual.
 					</p>
 					{lowerPlans.map((plan) => (
-						<ActionButton
+						<Button
 							key={plan.id}
 							onClick={() => setConfirmDialog({ type: "downgrade", plan })}
 							variant="outline"
@@ -235,7 +215,7 @@ export function SubscriptionActions({
 								{plan.name} • {formatCurrencyBRL(plan.priceCents)}
 							</span>
 							<ArrowRight className="w-3.5 h-3.5" />
-						</ActionButton>
+						</Button>
 					))}
 				</div>
 			)}
@@ -257,22 +237,22 @@ export function SubscriptionActions({
 			{(isActive || isCancelAtPeriodEnd || isPastDue) &&
 				!isCanceled &&
 				!hasFreeDowngrade && (
-				<div className="mt-6 space-y-3">
-					<h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
-						Cancelar assinatura
-					</h3>
-					<p className="text-xs text-muted-foreground mb-3">
-						O acesso é mantido até o fim do período atual.
-					</p>
-					<ActionButton
-						onClick={() => setConfirmDialog({ type: "cancel" })}
-						variant="destructive"
-						className="bg-destructive hover:bg-destructive/90 text-destructive-foreground"
-					>
-						<Trash2 className="w-4 h-4 mr-2" /> Cancelar plano
-					</ActionButton>
-				</div>
-			)}
+					<div className="mt-6 space-y-3">
+						<h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+							Cancelar assinatura
+						</h3>
+						<p className="text-xs text-muted-foreground mb-3">
+							O acesso é mantido até o fim do período atual.
+						</p>
+						<Button
+							onClick={() => setConfirmDialog({ type: "cancel" })}
+							variant="destructive"
+							className="bg-destructive hover:bg-destructive/90 text-destructive-foreground"
+						>
+							<Trash2 className="w-4 h-4 mr-2" /> Cancelar plano
+						</Button>
+					</div>
+				)}
 
 			{/* Reativar */}
 			{isCanceled && (
@@ -283,13 +263,13 @@ export function SubscriptionActions({
 					<p className="text-xs text-muted-foreground mb-3">
 						Desfaz o cancelamento antes do fim do período.
 					</p>
-					<ActionButton
+					<Button
 						onClick={() => setConfirmDialog({ type: "reactivate" })}
 						variant="default"
 						className="bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-700"
 					>
 						<CheckCircle2 className="w-4 h-4 mr-2" /> Reativar plano
-					</ActionButton>
+					</Button>
 				</div>
 			)}
 
@@ -303,14 +283,14 @@ export function SubscriptionActions({
 						Atualize cartão, veja faturas e gerencie sua assinatura no portal do
 						cliente.
 					</p>
-					<ActionButton
+					<Button
 						onClick={onOpenPortal}
 						variant="outline"
 						className="border-stone-200 text-stone-700 hover:border-stone-400 hover:bg-stone-50 dark:border-stone-700 dark:text-stone-300 dark:hover:border-stone-500 dark:hover:bg-stone-800/50"
 					>
 						<CreditCard className="w-4 h-4 mr-2" /> Alterar cartão
 						<ArrowRight className="w-3.5 h-3.5" />
-					</ActionButton>
+					</Button>
 				</div>
 			)}
 

@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/context/ToastContext";
 import { useRetryTranscription } from "@/hooks/useMedia";
 import { getApiErrorMessage } from "@/lib/api-error";
-import { formatDuration } from "@/lib/duration";
 
 interface TranscriptionRetryCardProps {
 	media: {
