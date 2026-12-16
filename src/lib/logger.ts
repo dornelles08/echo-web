@@ -1,7 +1,10 @@
 import * as Sentry from "@sentry/react";
 import axios from "axios";
 
-const LOKI_URL = import.meta.env.VITE_LOKI_URL ?? "http://localhost:3100";
+// Loki é opcional (mesmo contrato da API): sem VITE_LOKI_URL preenchida,
+// nenhum log é enviado ao Loki. Preencher apenas com um Loki alcançável
+// pelo browser (ex.: http://localhost:3100 em dev local).
+const LOKI_URL = import.meta.env.VITE_LOKI_URL?.trim() || undefined;
 
 let _traceId: string | null = null;
 
@@ -35,6 +38,7 @@ export function getOrCreateTraceId(): string {
 export async function sendLogToLoki(
 	payload: Record<string, unknown>,
 ): Promise<void> {
+	if (!LOKI_URL) return;
 	try {
 		await axios.post(`${LOKI_URL}/loki/api/v1/push`, {
 			streams: [
