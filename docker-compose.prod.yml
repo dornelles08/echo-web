@@ -13,8 +13,6 @@ services:
         VITE_LOKI_URL: ${VITE_LOKI_URL:-}
     image: echo-web:latest
     container_name: echo-web
-    env_file:
-      - /home/github-runner/deploy/echo/echo-web/.env
     ports:
       - "3000:80"
     restart: unless-stopped
