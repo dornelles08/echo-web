@@ -4,24 +4,19 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
-        # Same-origin no homelab: com VITE_BASE_PATH=/echo/, o bundle chama
-        # /echo/api/... (relativo) e o nginx externo do homelab encaminha
-        # para echo-api:3333/api/...
         VITE_API_URL: ${VITE_API_URL:-}
         VITE_BASE_PATH: ${VITE_BASE_PATH:-/echo/}
         VITE_SENTRY_DSN: ${VITE_SENTRY_DSN:-}
         VITE_LOKI_URL: ${VITE_LOKI_URL:-}
+
     image: echo-web:latest
     container_name: echo-web
-    ports:
-      - "3001:80"
+
+    expose:
+      - "80"
+
     restart: unless-stopped
-    environment:
-      NODE_ENV: production
-      VITE_API_URL: ${VITE_API_URL:-}
-      VITE_BASE_PATH: ${VITE_BASE_PATH:-/echo/}
-      VITE_SENTRY_DSN: ${VITE_SENTRY_DSN:-}
-      VITE_LOKI_URL: ${VITE_LOKI_URL:-}
+
     networks:
       - homelab-network
 
