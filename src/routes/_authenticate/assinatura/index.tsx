@@ -20,6 +20,7 @@ import { usePlans } from "@/hooks/usePlans";
 import { useSubscription } from "@/hooks/useSubscription";
 import { useUserLimits } from "@/hooks/useUserLimits";
 import { getApiErrorMessage } from "@/lib/api-error";
+import { appUrl } from "@/lib/base";
 import { logError, logEvent } from "@/lib/logger";
 import type { Plan } from "@/types/billing";
 import { EmptyState } from "./-components/EmptyState";
@@ -157,9 +158,8 @@ function AssinaturaPage() {
 		const plan = plans.find((p) => p.id === planId);
 		if (!plan) return;
 
-		const origin = window.location.origin;
-		const successUrl = `${origin}/assinatura?checkout=success`;
-		const cancelUrl = `${origin}/assinatura?checkout=cancel`;
+		const successUrl = appUrl("/assinatura?checkout=success");
+		const cancelUrl = appUrl("/assinatura?checkout=cancel");
 
 		try {
 			const { checkoutUrl } = await createCheckout.mutateAsync({
@@ -258,7 +258,7 @@ function AssinaturaPage() {
 		setError(null);
 		try {
 			const { portalUrl } = await createPortalSession.mutateAsync({
-				returnUrl: `${window.location.origin}/assinatura`,
+				returnUrl: appUrl("/assinatura"),
 			});
 			window.location.href = portalUrl;
 		} catch (err) {

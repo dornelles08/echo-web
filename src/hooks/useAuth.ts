@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
+import { appUrl, withBase } from "@/lib/base";
 import type { LoginFormData, RegisterFormData } from "@/schemas/auth.schema";
 
 export type Provider = "google" | "github";
@@ -75,7 +76,7 @@ export function useSocialLogin() {
 		mutationFn: async (provider: "google" | "github") => {
 			const result = await authClient.signIn.social({
 				provider,
-				callbackURL: `${window.location.origin}/sign-in`,
+				callbackURL: appUrl("/sign-in"),
 			});
 
 			if (result.error) {
@@ -98,7 +99,7 @@ export function useLogout() {
 		},
 		onSuccess: () => {
 			queryClient.clear();
-			window.location.href = "/sign-in";
+			window.location.href = withBase("/sign-in");
 		},
 	});
 }

@@ -20,6 +20,7 @@ import { useBillingActions } from "@/hooks/useBillingActions";
 import { usePlans } from "@/hooks/usePlans";
 import { useSubscription } from "@/hooks/useSubscription";
 import { getApiErrorMessage } from "@/lib/api-error";
+import { appUrl } from "@/lib/base";
 import { logError, logEvent } from "@/lib/logger";
 import type { Plan, Subscription } from "@/types/billing";
 
@@ -176,9 +177,8 @@ function PlansPage() {
 			fromPlanName: user.plan.name,
 		});
 
-		const origin = window.location.origin;
-		const successUrl = `${origin}/plans?checkout=success`;
-		const cancelUrl = `${origin}/plans?checkout=cancel`;
+		const successUrl = appUrl("/plans?checkout=success");
+		const cancelUrl = appUrl("/plans?checkout=cancel");
 
 		try {
 			const { checkoutUrl } = await createCheckout.mutateAsync({

@@ -1,3 +1,4 @@
+import { withBase } from "@/lib/base";
 import logo from "../../../assets/Echo Light 1650x650 - sem fundo.png";
 
 export function Footer() {
@@ -19,7 +20,7 @@ export function Footer() {
 							<ul className="space-y-3">
 								<li>
 									<a
-										href="/"
+										href={withBase("/")}
 										className="text-sm text-muted-foreground hover:text-foreground transition-colors"
 									>
 										Transcrição
@@ -27,7 +28,7 @@ export function Footer() {
 								</li>
 								<li>
 									<a
-										href="/"
+										href={withBase("/")}
 										className="text-sm text-muted-foreground hover:text-foreground transition-colors"
 									>
 										Resumos IA
@@ -35,7 +36,7 @@ export function Footer() {
 								</li>
 								<li>
 									<a
-										href="/"
+										href={withBase("/")}
 										className="text-sm text-muted-foreground hover:text-foreground transition-colors"
 									>
 										Integrações
@@ -48,7 +49,7 @@ export function Footer() {
 							<ul className="space-y-3">
 								<li>
 									<a
-										href="/"
+										href={withBase("/")}
 										className="text-sm text-muted-foreground hover:text-foreground transition-colors"
 									>
 										Sobre nós
@@ -56,7 +57,7 @@ export function Footer() {
 								</li>
 								<li>
 									<a
-										href="/"
+										href={withBase("/")}
 										className="text-sm text-muted-foreground hover:text-foreground transition-colors"
 									>
 										Carreiras
@@ -64,7 +65,7 @@ export function Footer() {
 								</li>
 								<li>
 									<a
-										href="/"
+										href={withBase("/")}
 										className="text-sm text-muted-foreground hover:text-foreground transition-colors"
 									>
 										Contato
@@ -81,13 +82,13 @@ export function Footer() {
 					</p>
 					<div className="flex items-center gap-6">
 						<a
-							href="/"
+							href={withBase("/")}
 							className="text-sm text-muted-foreground hover:text-foreground transition-colors"
 						>
 							Política de Privacidade
 						</a>
 						<a
-							href="/"
+							href={withBase("/")}
 							className="text-sm text-muted-foreground hover:text-foreground transition-colors"
 						>
 							Termos de Uso

@@ -5,6 +5,7 @@ import ReactDOM from "react-dom/client";
 import { ThemeProvider } from "./context/ThemeContext.tsx";
 import { Toaster, ToastProvider } from "./context/ToastContext.tsx";
 import * as TanStackQueryProvider from "./integrations/tanstack-query/root-provider.tsx";
+import { BASE_PATH } from "./lib/base";
 import { initSentry } from "./lib/sentry";
 import reportWebVitals from "./reportWebVitals.ts";
 // Import the generated route tree
@@ -19,6 +20,9 @@ initSentry();
 const TanStackQueryProviderContext = TanStackQueryProvider.getContext();
 const router = createRouter({
 	routeTree,
+	// Sob subpath (homelab: /echo) o router precisa conhecer o prefixo p/ casar
+	// as rotas; na raiz local BASE_PATH é "" e o basepath é "/".
+	basepath: BASE_PATH === "" ? "/" : BASE_PATH,
 	context: {
 		...TanStackQueryProviderContext,
 	},

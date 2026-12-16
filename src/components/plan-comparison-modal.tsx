@@ -8,6 +8,7 @@ import {
 	DialogTitle,
 } from "@/components/ui/dialog";
 import { useBillingActions } from "@/hooks/useBillingActions";
+import { appUrl } from "@/lib/base";
 import { planFeaturesMap } from "@/lib/plan-features";
 import type { Plan } from "@/types/billing";
 import priceFormatter from "@/utils/priceFormatter";
@@ -61,9 +62,8 @@ export function PlanComparisonModal({
 			return;
 		}
 
-		const origin = window.location.origin;
-		const successUrl = `${origin}/plans?checkout=success`;
-		const cancelUrl = `${origin}/plans?checkout=cancel`;
+		const successUrl = appUrl("/plans?checkout=success");
+		const cancelUrl = appUrl("/plans?checkout=cancel");
 
 		try {
 			const { checkoutUrl } = await createCheckout.mutateAsync({
