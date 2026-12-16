@@ -1,0 +1,61 @@
+name: Deploy echo-web
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy Homelab
+    if: >-
+      (github.event_name == 'workflow_dispatch' &&
+       github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == 'main')
+
+    runs-on: [self-hosted, linux, x64, homelab, rumo]
+    timeout-minutes: 15
+    environment: production
+
+    steps:
+      - name: Checkout commit aprovado
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Conferir commit
+        env:
+          EXPECTED_COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          ACTUAL_COMMIT=$(git rev-parse HEAD)
+
+          if [ "$ACTUAL_COMMIT" != "$EXPECTED_COMMIT" ]; then
+            echo "Commit diferente do esperado." >&2
+            exit 1
+          fi
+
+      - name: Validar Compose
+        run: docker compose -f docker-compose.prod.yml config --quiet
+
+      - name: Construir imagem
+        run: docker compose -f docker-compose.prod.yml build web
+
+      - name: Atualizar web
+        run: |
+          docker compose -f docker-compose.prod.yml down --remove-orphans
+          docker compose -f docker-compose.prod.yml up -d --no-build --remove-orphans web
+
+      - name: Limpeza de imagens órfãs
+        run: docker image prune -f

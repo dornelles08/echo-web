@@ -1,0 +1,13 @@
+services:
+  web:
+    build:
+      context: .
+      args:
+        # Docker dev nativo (sem proxy reverso): o browser chama a API
+        # direto na porta publicada, com o prefixo /api resolvido no bundle.
+        VITE_API_URL: http://localhost:3333/api
+    ports:
+      - "3000:80"
+    environment:
+      NODE_ENV: development
+    # Infra (postgres, redis, silo/loki) sobe em compose externo compartilhado.

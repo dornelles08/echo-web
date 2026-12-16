@@ -38,7 +38,7 @@ src/
 - Access token em `localStorage` (`auth_token`)? O client better-auth gerencia sessão; API via cookie httpOnly.
 - Axios `api` usa `withCredentials: true` (refresh token em cookie).
 - Em 401, renovar token uma vez e repetir; se falhar, limpar e ir para `/sign-in`.
-- `authClient` (better-auth/react) aponta para `API_URL`.
+- `authClient` (better-auth/react) usa `AUTH_BASE_URL`/`AUTH_BASE_PATH` derivados em `src/lib/api.ts`.
 - Guardas de rota em `beforeLoad` dos layouts (`_auth`, `_authenticate`) via `authClient.getSession()`.
 
 ### Dados (TanStack Query)
@@ -72,13 +72,15 @@ O front **nunca** cria a mídia durante o upload (evita duplicidade). Orquestrad
 
 ### API client
 
-- `src/lib/api.ts`: `API_URL` com rewrite de localhost→host da página quando aberto de máquina
-  remota (LAN). Axios com `withCredentials`.
+- `src/lib/api.ts`: `deriveApiUrls` resolve Axios (`API_BASE_URL`) e auth (`AUTH_BASE_URL`/`AUTH_BASE_PATH`)
+  a partir de `VITE_API_URL`/`VITE_BASE_PATH` (ver `src/lib/base.ts`). Same-origin por padrão
+  (`<base>/api`); absoluto só no docker dev nativo. Axios com `withCredentials`.
 - Interceptor de resposta normaliza mensagem via `getApiErrorMessage`.
 
 ### Variáveis de ambiente
 
-- `VITE_API_URL` (default `http://localhost:3333`), embutida no bundle em build.
+- `VITE_API_URL` (opcional; vazia = same-origin derivada de `VITE_BASE_PATH`), embutida no bundle em build.
+- `VITE_BASE_PATH` (`/` local, `/echo/` no homelab) — controla assets, basepath do router e prefixo da API.
 - Em produção defina antes de `pnpm build` (Dockerfile aceita `--build-arg`).
 
 ### Comandos

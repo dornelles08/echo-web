@@ -9,8 +9,17 @@ RUN pnpm install --no-frozen-lockfile
 
 COPY . .
 
-ARG VITE_API_URL=http://localhost:3333
+# Vazio = same-origin (a API é derivada de VITE_BASE_PATH: /api local, /echo/api no homelab).
+# Absoluto (http://localhost:3333/api) só no docker dev nativo sem proxy reverso.
+ARG VITE_API_URL=
+ARG VITE_BASE_PATH=/
+ARG VITE_SENTRY_DSN=
+ARG VITE_LOKI_URL=
+
 ENV VITE_API_URL=$VITE_API_URL
+ENV VITE_BASE_PATH=$VITE_BASE_PATH
+ENV VITE_SENTRY_DSN=$VITE_SENTRY_DSN
+ENV VITE_LOKI_URL=$VITE_LOKI_URL
 
 RUN pnpm build
 

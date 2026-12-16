@@ -27,7 +27,8 @@ A aplicação sobe em `http://localhost:3000`.
 
 | Variável | Descrição |
 | --- | --- |
-| `VITE_API_URL` | URL base da API (default `http://localhost:3333`) |
+| `VITE_API_URL` | URL absoluta da API — **opcional** (docker dev nativo sem proxy). Vazia = same-origin, derivada de `VITE_BASE_PATH` (`/api` local; `/echo/api` no homelab) |
+| `VITE_BASE_PATH` | Base path do app (`/` local; `/echo/` no homelab) |
 
 Variáveis `VITE_*` são embutidas no bundle em tempo de build — em produção, defina-as antes de
 `pnpm build` (o `Dockerfile` aceita `--build-arg VITE_API_URL=...`).
@@ -92,21 +93,51 @@ drift: ao mudar um payload na API, atualize este repositório.
 
 ## Deploy
 
-```bash
-docker build --build-arg VITE_API_URL=https://api.example.com -t echo-web .
-docker run -p 8080:80 echo-web
-```
+A imagem usa nginx **somente com fallback de SPA** para `index.html` — ele nunca
+faz proxy para a API. Quem separa frontend de API é o proxy reverso da
+infraestrutura:
 
-A imagem usa nginx com fallback de SPA para `index.html`.
+- **Homelab**: o nginx externo recebe `https://<host>/echo`, entrega o frontend
+  buildado com `VITE_BASE_PATH=/echo/` (same-origin; as chamadas saem para
+  `/echo/api/...`) e encaminha `/echo/api/...` para `echo-api:3333/api/...`:
+
+  ```nginx
+  location = /echo { return 301 /echo/; }
+  location = /echo/api { return 301 /echo/api/; }
+
+  # API: /echo/api/... → backend /api/... (o proxy_pass com URI substitui o
+  # prefixo /echo/api/ por /api/ — o caminho chega ao backend com /api)
+  location ^~ /echo/api/ {
+      proxy_pass http://echo-api:3333/api/;
+      proxy_http_version 1.1;
+      proxy_set_header Host $host;
+      proxy_set_header X-Real-IP $remote_addr;
+      proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+      proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
+      client_max_body_size 512m;   # uploads (multipart da API: até 500MB)
+      proxy_read_timeout 300s;     # upload + ffprobe síncronos no backend
+      proxy_send_timeout 300s;
+  }
+
+  # Frontend: /echo/... → frontend /...
+  location ^~ /echo/ {
+      proxy_pass http://echo-web:80/;
+      proxy_http_version 1.1;
+      proxy_set_header Host $host;
+      proxy_set_header X-Real-IP $remote_addr;
+      proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+      proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
+  }
+  ```
+
+- **Docker dev nativo** (sem proxy reverso): `docker-compose.yml` deste repo
+  builda com `VITE_API_URL=http://localhost:3333/api` e o browser chama a API
+  direto na porta publicada (`docker-compose.yml` do `echo-api`).
+- **Dev com Vite** (`pnpm dev`): o proxy de `/api` em `vite.config.ts`
+  encaminha para `http://localhost:3333` sem remover o prefixo.
 
 ## Stack completa com Docker
 
-Para subir API, worker e web juntos, use o profile `full` do compose do
-`echo-api` (os três repositórios precisam estar em diretórios irmãos):
-
-```bash
-cd ../echo-api
-docker compose --profile full up -d --build
-```
-
-A web fica em `http://localhost:3000` e a API em `http://localhost:3333`.
+API, worker e web sobem por composes separados (infra compartilhada externa:
+Postgres/Redis/MinIO). Ver `docker-compose.yml` de cada repositório. A web
+fica em `http://localhost:3000` e a API em `http://localhost:3333`.
